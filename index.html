@@ -105,6 +105,21 @@
     margin-top: 14px; text-align: center; font-size: 10px;
     color: #5e5e70; letter-spacing: 1.5px;
   }
+  @media (max-width: 600px) {
+    body {
+      min-height: 100dvh;
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+    .wrap { width: 94%; max-width: 360px; }
+    .card { padding: 18px 16px; border-radius: 20px; }
+    .hd { margin-bottom: 12px; }
+    h1 { font-size: 26px; }
+    .bio { font-size: 11px; }
+    .links { gap: 7px; }
+    .btn { padding: 10px 13px; font-size: 13px; border-radius: 12px; }
+    .ft { margin-top: 11px; }
+  }
+
 </style>
 </head>
 <body>
@@ -212,6 +227,12 @@ document.addEventListener('mousemove', e => {
   cd.style.setProperty('--mx', (e.clientX - r.left) + 'px');
   cd.style.setProperty('--my', (e.clientY - r.top) + 'px');
 });
+document.addEventListener('touchmove', e => {
+  const t = e.touches.item(0);
+  if (!t) return;
+  mx = (t.clientX / innerWidth) * 2 - 1;
+  my = (t.clientY / innerHeight) * 2 - 1;
+}, { passive: true });
 
 const cv = document.getElementById('c'), cx = cv.getContext('2d', { alpha: false });
 const CW = 6, CH = 10, CS = " .:-=+*#%@01";
@@ -240,10 +261,14 @@ function lp() {
   cx.font = 'bold 9px Consolas, monospace'; cx.textBaseline = 'top';
   const asp = (CL / RW) * (CW / CH), st = fc >> 2, len = CS.length;
 
+  const mob = W < H ? 1.55 : 1.12;
+  const shiftY = W < H ? 0.44 : 0.34;
+
   for (let r = 0; r < RW; r++) {
-    const V = ((r / (RW - 1)) * 2 - 1) * 1.12 + 0.34, py = r * CH;
+    const V = ((r / (RW - 1)) * 2 - 1) * mob + shiftY, py = r * CH;
     for (let l = 0; l < CL; l++) {
-      const U = ((l / (CL - 1)) * 2 - 1) * asp * 1.12;
+      const U = ((l / (CL - 1)) * 2 - 1) * asp * mob;
+
       const s = 0.5 + 0.5 * Math.sin(V * 38 + Math.sin(U * 14 + t * 0.5) * 1.2);
       const sd = Math.max(0.48, 1 - 0.16 * (U * U + V * V));
       let R = (190 + 30 * s) * sd, G = (144 + 22 * s) * sd, B = (126 + 20 * s) * sd;
