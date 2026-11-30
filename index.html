@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ce1ok // bio</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #08080a; color: #f4f4f6; font-family: 'Inter', sans-serif;
+    min-height: 100vh; display: flex; align-items: flex-end;
+    justify-content: center; padding-bottom: 4.5vh; overflow: hidden;
+    perspective: 1000px;
+  }
+  canvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+  }
+  .vig {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(circle at 50% 30%, transparent 40%, rgba(6,6,8,.84) 100%);
+  }
+  .wrap {
+    position: relative; z-index: 10; width: 92%; max-width: 410px;
+    padding: 1.5px; border-radius: 25px; transition: transform .12s ease-out;
+    background: linear-gradient(135deg, rgba(37,244,238,.55), rgba(255,255,255,.06) 45%, rgba(254,44,85,.55));
+    box-shadow: 0 25px 75px rgba(0,0,0,.95);
+  }
+  .card {
+    position: relative; background: rgba(11,11,16,.76);
+    backdrop-filter: blur(14px); border-radius: 24px;
+    padding: 22px; overflow: hidden;
+  }
+  .spot {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(37,244,238,.12), transparent 75%);
+  }
+  .hd { position: relative; z-index: 2; text-align: center; margin-bottom: 15px; }
+  .bdg {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: #25f4ee; background: rgba(37,244,238,.08);
+    border: 1px solid rgba(37,244,238,.25); padding: 3px 10px;
+    border-radius: 20px; margin-bottom: 8px; letter-spacing: 1px;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #25f4ee;
+    box-shadow: 0 0 8px #25f4ee; animation: pl 1.5s infinite;
+  }
+  @keyframes pl { 50% { opacity: .3; transform: scale(.8); } }
+  h1 {
+    font-family: 'Unbounded', sans-serif; font-weight: 900; font-size: 32px;
+    letter-spacing: 1.5px; margin-bottom: 4px;
+    background: linear-gradient(95deg, #fff 15%, #25f4ee 60%, #fe2c55 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px rgba(37,244,238,.25));
+  }
+  .bio { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a1a1b2; min-height: 18px; }
+  .cur {
+    display: inline-block; width: 6px; height: 13px; background: #25f4ee;
+    vertical-align: middle; animation: bk .9s infinite;
+  }
+  @keyframes bk { 50% { opacity: 0; } }
+  .eq {
+    display: flex; align-items: center; justify-content: center;
+    gap: 3px; height: 16px; margin-top: 8px; cursor: pointer; opacity: .85;
+  }
+  .eq span {
+    display: block; width: 3px; height: 4px; border-radius: 2px;
+    background: linear-gradient(to top, #fe2c55, #25f4ee);
+  }
+  .eq.on span { animation: eq .55s ease-in-out infinite alternate; }
+  .eq.on span:nth-child(2) { animation-delay: .15s; }
+  .eq.on span:nth-child(3) { animation-delay: .3s; }
+  .eq.on span:nth-child(4) { animation-delay: .1s; }
+  @keyframes eq { to { height: 15px; } }
+  .eq-t { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7e7e92; margin-left: 6px; }
+  .links { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; }
+  .btn {
+    display: flex; align-items: center; justify-content: space-between;
+    text-decoration: none; color: #f4f4f6; background: rgba(18,18,26,.78);
+    border: 1px solid rgba(255,255,255,.08); padding: 11px 15px;
+    border-radius: 13px; font-size: 14px; font-weight: 600; transition: .2s;
+  }
+  .bl { display: flex; align-items: center; gap: 10px; }
+  .ico { width: 16px; height: 16px; fill: currentColor; transition: .2s; }
+  .tg:hover { border-color: #25f4ee; background: rgba(37,244,238,.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,244,238,.18); }
+  .tg:hover .ico { color: #25f4ee; }
+  .tt:hover { border-color: #fe2c55; background: rgba(254,44,85,.12); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(254,44,85,.2); }
+  .tt:hover .ico { color: #fe2c55; }
+  .ym:hover { border-color: #fc0; background: rgba(255,204,0,.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,204,0,.16); }
+  .ym:hover .ico { color: #fc0; }
+  .dc:hover { border-color: #7289da; background: rgba(114,137,218,.12); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(114,137,218,.2); }
+  .dc:hover .ico { color: #7289da; }
+  .st:hover { border-color: #66c0f4; background: rgba(102,192,244,.12); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,192,244,.18); }
+  .st:hover .ico { color: #66c0f4; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: #9898ab; background: rgba(0,0,0,.55); padding: 3px 9px; border-radius: 7px;
+  }
+  .btn:hover .tag { color: #fff; }
+  .ft {
+    position: relative; z-index: 2; font-family: 'JetBrains Mono', monospace;
+    margin-top: 14px; text-align: center; font-size: 10px;
+    color: #5e5e70; letter-spacing: 1.5px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vig"></div>
+<div class="wrap" id="wr">
+  <div class="card" id="cd">
+    <div class="spot"></div>
+    <div class="hd">
+      <div class="bdg"><span class="dot"></span>SPB // VISUALS</div>
+      <h1>ce1ok</h1>
+      <div class="bio"><span id="tw"></span><span class="cur"></span></div>
+      <div class="eq" id="eq" onclick="snd()">
+        <span></span><span></span><span></span><span></span>
+        <div class="eq-t" id="et">SOUND: OFF</div>
+      </div>
+    </div>
+    <div class="links">
+      <a href="https://t.me" target="_blank" class="btn tg">
+        <span class="bl">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.9 8.2-2 9.4c-.1.7-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.4-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9l11.4-4.4c.5-.2 1 .1.8.9z"/></svg>
+          Telegram
+        </span>
+        <span class="tag">@ce1ok2</span>
+      </a>
+      <a href="https://tiktok.com" target="_blank" class="btn tt">
+        <span class="bl">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.3V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.2v-7a8.2 8.2 0 0 0 4.8 1.5V6.7h-1z"/></svg>
+          TikTok
+        </span>
+        <span class="tag">@ce1ok</span>
+      </a>
+      <a href="https://yandex.ru" target="_blank" class="btn ym">
+        <span class="bl">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 14.5h-2v-5.2l-3.2 5.2H8.2l3.8-6V7.5h2v3l1.5 6z"/></svg>
+          Яндекс Музыка
+        </span>
+        <span class="tag">artist</span>
+      </a>
+      <a href="#" class="btn dc" onclick="cp(event)">
+        <span class="bl">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.5 9-.3 13.6.1 18a20 20 0 0 0 6 3l1.2-2-1.9-.9.4-.3a13.8 13.8 0 0 0 12.4 0l.4.3-1.9.9 1.2 2a19.8 19.8 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6z"/></svg>
+          Discord
+        </span>
+        <span class="tag" id="dc">voblablya</span>
+      </a>
+      <a href="https://steamcommunity.com" target="_blank" class="btn st">
+        <span class="bl">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 0a12 12 0 0 0-12 11l6.4 2.7a3.4 3.4 0 0 1 2.1-.6l2.9-4.1V8.9a4.5 4.5 0 1 1 4.5 4.5h-.1l-4.1 2.9a3.4 3.4 0 0 1-6.7.8L.4 15.3A12 12 0 1 0 12 0z"/></svg>
+          Steam
+        </span>
+        <span class="tag">id/ce1ok</span>
+      </a>
+    </div>
+    <div class="ft">AE // CAPCUT // VISUALS</div>
+  </div>
+</div>
+<script>
+const ph = ["i learn AE, CapCut // guides", "edits // cars // anime", "spb // digital visuals"];
+const tw = document.getElementById('tw');
+let pi = 0, ci = 0, dl = 0;
+
+function tp() {
+  const s = ph.at(pi);
+  tw.textContent = s.slice(0, ci);
+  if (!dl && ci < s.length) { ci++; setTimeout(tp, 70); }
+  else if (!dl) { dl = 1; setTimeout(tp, 1800); }
+  else if (ci > 0) { ci--; setTimeout(tp, 35); }
+  else { dl = 0; pi = (pi + 1) % ph.length; setTimeout(tp, 300); }
+}
+tp();
+
+function cp(e) {
+  e.preventDefault();
+  navigator.clipboard.writeText("voblablya");
+  const d = document.getElementById('dc');
+  d.textContent = "скопировано!";
+  d.style.color = "#25f4ee";
+  setTimeout(() => { d.textContent = "voblablya"; d.style.color = ""; }, 2000);
+}
+
+let aud = new Audio('track.mp3');
+aud.loop = true;
+aud.volume = 0.5;
+let on = 0;
+
+function snd() {
+  const b = document.getElementById('eq'), t = document.getElementById('et');
+  if (!on) {
+    aud.play(); on = 1; b.classList.add('on');
+    t.textContent = 'TRACK: ON'; t.style.color = '#25f4ee';
+  } else {
+    aud.pause(); on = 0; b.classList.remove('on');
+    t.textContent = 'SOUND: OFF'; t.style.color = '';
+  }
+}
+
+let mx = 0, my = 0;
+const wr = document.getElementById('wr'), cd = document.getElementById('cd');
+document.addEventListener('mousemove', e => {
+  mx = (e.clientX / innerWidth) * 2 - 1;
+  my = (e.clientY / innerHeight) * 2 - 1;
+  wr.style.transform = `rotateY(${mx * 5.5}deg) rotateX(${-my * 5.5}deg)`;
+  const r = cd.getBoundingClientRect();
+  cd.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  cd.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+
+const cv = document.getElementById('c'), cx = cv.getContext('2d', { alpha: false });
+const CW = 6, CH = 10, CS = " .:-=+*#%@01";
+let W, H, CL, RW, fc = 0;
+const t0 = performance.now();
+
+function rz() {
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  CL = Math.ceil(W / CW); RW = Math.ceil(H / CH);
+}
+addEventListener('resize', rz); rz();
+
+const ss = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+function lp() {
+  const t = (performance.now() - t0) * 0.001, c = t % 14;
+  const blk = Math.min(1, Math.exp(-(((c - 3.5) / 0.11) ** 2)) + Math.exp(-(((c - 6.1) / 0.1) ** 2)) + Math.exp(-(((c - 6.4) / 0.09) ** 2)) * 0.7);
+  const opn = ss(0.15, 1.2, c) * (1 - 0.97 * blk);
+  const gx = mx * 0.28 + 0.11 * Math.sin(t * 1.25);
+  const gy = my * 0.12 + 0.03 * Math.cos(t * 1.6);
+
+  cx.fillStyle = '#08080a'; cx.fillRect(0, 0, W, H);
+  cx.font = 'bold 9px Consolas, monospace'; cx.textBaseline = 'top';
+  const asp = (CL / RW) * (CW / CH), st = fc >> 2, len = CS.length;
+
+  for (let r = 0; r < RW; r++) {
+    const V = ((r / (RW - 1)) * 2 - 1) * 1.12 + 0.34, py = r * CH;
+    for (let l = 0; l < CL; l++) {
+      const U = ((l / (CL - 1)) * 2 - 1) * asp * 1.12;
+      const s = 0.5 + 0.5 * Math.sin(V * 38 + Math.sin(U * 14 + t * 0.5) * 1.2);
+      const sd = Math.max(0.48, 1 - 0.16 * (U * U + V * V));
+      let R = (190 + 30 * s) * sd, G = (144 + 22 * s) * sd, B = (126 + 20 * s) * sd;
+
+      const bl = Math.exp(-(((U - 0.05) / 0.65) ** 2) - (((V - 0.55) / 0.24) ** 2));
+      R = R * (1 - 0.42 * bl) + 81.9 * bl;
+      G = G * (1 - 0.42 * bl) + 48.3 * bl;
+      B = B * (1 - 0.42 * bl) + 54.6 * bl;
+
+      const by = -0.54 - 0.11 * Math.cos(U * 1.35) + 0.16 * (Math.max(0, Math.abs(U) - 0.45) ** 2);
+      const bt = 0.068 * ss(1.32, 0.75, Math.abs(U)) * (0.65 + 0.35 * ss(1.05, 0.2, Math.abs(U)));
+      const bd = Math.abs(V - by);
+      if (bt > 0.005 && bd < bt * 1.4) {
+        const bm = (1 - ss(bt * 0.55, bt * 1.35, bd)) * 0.95;
+        R = R * (1 - bm) + 24 * bm; G = G * (1 - bm) + 18 * bm; B = B * (1 - bm) + 20 * bm;
+      }
+
+      const ew = 1.02, ar = Math.max(0, 1 - (U / ew) ** 2) ** 0.72;
+      const up = -0.38 * ar * opn + 0.015 * (1 - opn);
+      const lo = 0.33 * ar * opn - 0.015 * (1 - opn);
+      if (Math.abs(U) < ew * 0.92 && Math.abs(V - (up - 0.11 * ar - 0.022)) < 0.013) { R = 45; G = 32; B = 34; }
+
+      const us = Math.exp(-(((V - (lo + 0.16 * ar + 0.03)) / 0.085) ** 2)) * ss(1.05, 0.25, Math.abs(U)) * 0.28;
+      R *= 1 - us; G *= 1 - us; B *= 1 - us;
+
+      if (Math.abs(U) < ew && V > up && V < lo) {
+        const ls = ss(up, up + 0.13, V), sc = (210 + 45 * ls) * (1 - 0.25 * ((U / ew) ** 2));
+        R = sc; G = sc * 0.97; B = sc * 0.99;
+        const dx = U - gx, dy = V - gy, ds = Math.hypot(dx, dy), an = Math.atan2(dy, dx);
+        const pr = 0.18 + 0.015 * Math.sin(t * 2.5);
+
+        if (ds < 0.4) {
+          const sk = 0.5 + 0.5 * Math.tanh((0.45 * Math.sin(18 * an + 0.2 + 3 * ds) + 0.35 * Math.sin(33 * an + 1.7 + 3 * ds) + 0.25 * Math.sin(55 * an + 3.1 + 3 * ds)) / 1.4);
+          const sh = (0.4 + 0.6 * ls) * (1 - ss(0.34, 0.4, ds));
+          const rg = Math.exp(-(((ds - pr - 0.025) / 0.045) ** 2));
+          R = (25 + 35 * sk + 55 * rg) * sh;
+          G = (135 + 105 * sk + 80 * rg) * sh;
+          B = (195 + 115 * sk + 90 * rg) * sh;
+        }
+        if (ds < pr) {
+          const px = dx / pr, py = -dy / pr;
+          const nb = 0.5 + 0.5 * Math.sin(px * 3.1 + t * 0.7) * Math.cos(py * 2.9 - t * 0.5);
+          R = 16 + 16 * nb; G = 10 + 8 * nb; B = 30 + 28 * nb;
+          const b2 = 1 + 0.1 * (Math.sin(t * 5.5) ** 4);
+          const hx = px * 2.25 / b2, hy = (py + 0.05) * 2.25 / b2;
+          const hq = (hx * hx + hy * hy - 0.55) ** 3 - hx * hx * (hy ** 3);
+          if (hq < 0) {
+            const ly = Math.floor((1 - Math.min(1, Math.hypot(hx, hy) * 1.1)) * 4) / 4;
+            R = 215 + 40 * ly; G = 55 + 95 * ly; B = 135 + 85 * ly;
+          }
+        }
+        if (Math.hypot(dx + 0.15, dy + 0.13) < 0.052) { R = 255; G = 255; B = 255; }
+      }
+
+      const ln = (Math.abs(U) < ew * 1.03 && Math.abs(V - up) < 0.022) || (Math.abs(U) < ew * 0.96 && Math.abs(V - lo) < 0.015);
+      const lb = U + 0.26 * (Math.max(0, up - V) ** 1.3) * Math.sign(U);
+      const lf = Math.sin(lb * 46 + Math.sin(U * 6) * 1.2);
+      const ll = 0.25 * ar * (0.8 + 0.55 * Math.abs(U / ew)) * (0.3 + 0.7 * opn);
+      if (ln || (Math.abs(U) < ew * 0.98 && V < up && V > up - ll && lf > (0.25 + 1.8 * (up - V))) || (Math.abs(U) < ew * 0.85 && V > lo && V < lo + 0.08 * ar * opn && Math.sin(U * 52) > 0.55)) {
+        R = 16; G = 14; B = 18;
+      }
+
+      R = Math.max(0, Math.min(255, R | 0));
+      G = Math.max(0, Math.min(255, G | 0));
+      B = Math.max(0, Math.min(255, B | 0));
+      const lm = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
+      if (lm < 0.06) continue;
+
+      const ns = (l * 17 + r * 31 + st * 7) ^ (st * 13 + r * 5);
+      cx.fillStyle = `rgb(${R},${G},${B})`;
+      cx.fillText(CS.charAt(Math.min(len - 1, Math.max(1, ((lm * (len - 1)) | 0) + (ns % 3) - 1))), l * CW, py);
+    }
+  }
+  fc++; requestAnimationFrame(lp);
+}
+lp();
+</script>
+</body>
+</html>
